@@ -11,6 +11,8 @@ export interface HomeProject {
   pile: PileStone[]
   /** A check-in is collecting stones right now. */
   collecting: boolean
+  /** I archived it (personal: only hides it from MY Home grid). */
+  archived: boolean
 }
 
 const OTHER_WORK = '#DDD5C7'
@@ -19,11 +21,11 @@ const OTHER_WORK = '#DDD5C7'
  * Everything the Home page needs. Row-level security already limits every query to
  * the viewer's projects; only REVEALED rounds' stones go into piles and hour totals.
  */
-export async function loadHome(): Promise<HomeProject[]> {
+export async function loadHome(me: number): Promise<HomeProject[]> {
   const [projects, rounds, categories, stones] = await Promise.all([
     supabase
       .from('projects')
-      .select('id, name, team_size, created_at, members(user_id, joined_at, users(name))')
+      .select('id, name, team_size, created_at, members(user_id, joined_at, archived_at, users(name))')
       .order('created_at'),
     supabase.from('rounds').select('id, project_id, phase'),
     supabase.from('categories').select('id, project_id, colour, sort_order'),
@@ -44,8 +46,9 @@ export async function loadHome(): Promise<HomeProject[]> {
       })
       .sort((a, b) => a.order - b.order || a.id - b.id)
 
-    type MemberRow = { user_id: number; joined_at: string; users: { name: string | null } | null }
-    const members = ((p.members ?? []) as unknown as MemberRow[])
+    type MemberRow = { user_id: number; joined_at: string; archived_at: string | null; users: { name: string | null } | null }
+    const rows = (p.members ?? []) as unknown as MemberRow[]
+    const members = [...rows]
       .sort((a, b) => a.joined_at.localeCompare(b.joined_at))
       .map((m) => ({ id: m.user_id, name: m.users?.name ?? '?' }))
 
@@ -57,6 +60,13 @@ export async function loadHome(): Promise<HomeProject[]> {
       hoursWorked: pile.reduce((sum, s) => sum + s.hours, 0),
       pile,
       collecting: collecting.has(p.id),
+      archived: rows.some((m) => m.user_id === me && m.archived_at != null),
     }
   })
+}
+
+/** Archive or un-archive a project for me only (teammates are unaffected). */
+export async function setArchived(projectId: number, archived: boolean): Promise<void> {
+  const { error } = await supabase.rpc('set_archived', { p_project_id: projectId, p_archived: archived })
+  if (error) throw error
 }

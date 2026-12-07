@@ -128,3 +128,119 @@ a.card:hover {
   padding: 40px 0;
   color: var(--body);
 }
+
+/* A card is a link; its ⋯ menu sits on top of it (a button can't live inside a link). */
+.cardWrap {
+  position: relative;
+  display: flex;
+}
+
+.cardWrap > .card {
+  flex: 1;
+}
+
+.cardHead {
+  padding-right: 40px;
+}
+
+.cardMenu {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+.menuButton {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--body);
+  cursor: pointer;
+}
+
+.menuButton:hover,
+.menuButton[aria-expanded='true'] {
+  background: var(--canvas);
+  color: var(--navy);
+}
+
+.menuButton:focus-visible {
+  outline: 2px solid var(--coding);
+  outline-offset: 2px;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
+  background: var(--card);
+  box-shadow: 0 12px 30px rgba(20, 18, 43, 0.14);
+}
+
+.menuItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: calc(var(--radius-field) - 2px);
+  background: none;
+  color: var(--navy);
+  font: var(--small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--canvas);
+  outline: none;
+}
+
+.archived {
+  margin-top: 40px;
+}
+
+.archivedToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 0;
+  border: none;
+  background: none;
+  color: var(--navy);
+  font: 700 20px/normal var(--font);
+  cursor: pointer;
+}
+
+.archivedToggle:hover {
+  color: #26234a;
+}
+
+.flip {
+  transform: rotate(180deg);
+}
+
+.archivedNote {
+  margin: 4px 0 16px;
+  font: var(--small);
+  color: var(--body);
+}
+
+.archivedCard .card {
+  background: none;
+  opacity: 0.75;
+}
+
+.archivedCard .card:hover {
+  opacity: 1;
+}

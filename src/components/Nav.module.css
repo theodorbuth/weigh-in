@@ -7,6 +7,36 @@
   border-bottom: 1px solid var(--line);
 }
 
+.left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.home {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--navy);
+}
+
+.home:hover {
+  border-color: var(--navy);
+}
+
+.home:focus-visible {
+  outline: 2px solid var(--coding);
+  outline-offset: 2px;
+}
+
+.home[aria-current='page'] {
+  background: var(--panel);
+}
+
 .wordmark {
   display: flex;
   align-items: center;

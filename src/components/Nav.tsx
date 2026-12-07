@@ -1,6 +1,6 @@
-import { ChevronDown, Globe, LogOut, Palette } from 'lucide-react'
+import { ChevronDown, Globe, House, LogOut, Palette } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import balanceScale from '../assets/balance-scale.svg'
 import { useAuth } from '../lib/auth'
 import Avatar from './Avatar'
@@ -11,10 +11,11 @@ interface NavProps {
   viewerName?: string
 }
 
-/** Top bar. Clicking your name opens a small menu: Hello world, Hello styles, Log out. */
+/** Top bar. Home button (signed in) + wordmark on the left. Clicking your name opens a small menu: Hello world, Hello styles, Log out. */
 export default function Nav({ viewerName }: NavProps) {
   const { session, signOut } = useAuth()
   const navigate = useNavigate()
+  const atHome = useLocation().pathname === '/'
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLDivElement>(null)
 
@@ -38,10 +39,24 @@ export default function Nav({ viewerName }: NavProps) {
 
   return (
     <header className={styles.nav}>
-      <Link to="/" className={styles.wordmark}>
-        <img src={balanceScale} width={34} height={30} alt="" />
-        Weigh In
-      </Link>
+      <div className={styles.left}>
+        {/* Signed in: a clear way back to all projects (the wordmark also links there, but few people know). */}
+        {session && viewerName && (
+          <Link
+            to="/"
+            className={styles.home}
+            aria-label="Home: all projects"
+            title="All projects"
+            aria-current={atHome ? 'page' : undefined}
+          >
+            <House size={20} strokeWidth={1.7} aria-hidden />
+          </Link>
+        )}
+        <Link to="/" className={styles.wordmark}>
+          <img src={balanceScale} width={34} height={30} alt="" />
+          Weigh In
+        </Link>
+      </div>
       {viewerName && (
         <div className={styles.account} ref={menu}>
           <button
